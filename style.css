@@ -318,6 +318,7 @@ body {
   padding: 0 16px 50px;
   position: relative;
   z-index: 1;
+  contain: content;
 }
 
 /* ══════════════════════════════════════════════════════════

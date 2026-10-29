@@ -40,12 +40,22 @@ let mealLabel = localStorage.getItem('kpriet_meal') || 'Friday Lunch';
 let tokenDate = localStorage.getItem('kpriet_token_date');
 const MAX_TOKENS = 9999;
 const TPP_KEY = 'kpriet_tpp';
+const RENDER_BATCH_SIZE = 250;
 let _renderTimer = null;
+let _renderTokenFrame = null;
+let _renderTokenCursor = 0;
 let isGeneratingPDF = false;
+
+function clearRenderQueue() {
+  if (_renderTokenFrame) cancelAnimationFrame(_renderTokenFrame);
+  _renderTokenFrame = null;
+  _renderTokenCursor = 0;
+}
 
 function scheduleRender() {
   if (_renderTimer) clearTimeout(_renderTimer);
-  _renderTimer = setTimeout(render, 400);
+  clearRenderQueue();
+  _renderTimer = setTimeout(render, 180);
 }
 
 function setMealLabel(val) {
@@ -150,14 +160,46 @@ function buildToken(n, total) {
 }
 
 function render() {
+  if (_renderTimer) {
+    clearTimeout(_renderTimer);
+    _renderTimer = null;
+  }
+
   document.documentElement.style.setProperty('--bg', bg);
   document.documentElement.style.setProperty('--acc', acc);
   const el = document.getElementById('countDisplay');
   if (el) el.value = count;
-  // Build all HTML in one string, set innerHTML once
-  const parts = [];
-  for (let i = 1; i <= count; i++) parts.push(buildToken(i, count));
-  document.getElementById('tokenGrid').innerHTML = parts.join('');
+
+  const grid = document.getElementById('tokenGrid');
+  if (!grid) return;
+
+  clearRenderQueue();
+  grid.replaceChildren();
+
+  const total = count;
+  const renderChunk = function () {
+    const fragment = document.createDocumentFragment();
+    const end = Math.min(total, _renderTokenCursor + RENDER_BATCH_SIZE);
+
+    for (let i = _renderTokenCursor + 1; i <= end; i++) {
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = buildToken(i, total);
+      const token = wrapper.firstElementChild;
+      if (token) fragment.appendChild(token);
+    }
+
+    _renderTokenCursor = end;
+    grid.appendChild(fragment);
+
+    if (_renderTokenCursor < total) {
+      _renderTokenFrame = requestAnimationFrame(renderChunk);
+    } else {
+      _renderTokenFrame = null;
+    }
+  };
+
+  _renderTokenCursor = 0;
+  _renderTokenFrame = requestAnimationFrame(renderChunk);
 }
 
 function setCountFromInput(val) {
