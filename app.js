@@ -1,4 +1,62 @@
-const LOGO = 'kprietonline_logo.jpg';
+// The token logo is converted from our bundled asset to a data URL before any
+// token is rendered. This keeps the image origin-clean when html2canvas draws
+// it, while still using the original local logo in the PDF.
+const LOGO_PATH = 'kprietonline_logo.jpg';
+let tokenLogoSrc = null;
+let tokenLogoReady = null;
+
+function loadImage(src) {
+  return new Promise(function(resolve, reject) {
+    const image = new Image();
+    // This must be set before src. It also makes a future hosted logo fail
+    // safely unless its server supplies Access-Control-Allow-Origin.
+    image.crossOrigin = 'anonymous';
+    image.onload = function() { resolve(image); };
+    image.onerror = function() { reject(new Error('Unable to load image: ' + src)); };
+    image.src = src;
+  });
+}
+
+async function prepareTokenLogo() {
+  if (tokenLogoSrc) return tokenLogoSrc;
+  if (tokenLogoReady) return tokenLogoReady;
+
+  tokenLogoReady = (async function() {
+    const protocol = window.location.protocol;
+    if (protocol !== 'http:' && protocol !== 'https:') {
+      throw new Error('PDF export is available when you open this app over HTTP or HTTPS.');
+    }
+
+    const logoURL = new URL(LOGO_PATH, window.location.href);
+    if (logoURL.origin !== window.location.origin) {
+      throw new Error('The PDF logo must be served from the same website as the app.');
+    }
+
+    // Convert the bundled, same-origin asset into an origin-clean data URL
+    // before html2canvas sees it.
+    const response = await fetch(logoURL.href, { mode: 'cors', credentials: 'same-origin' });
+    if (!response.ok) throw new Error('Logo request failed (' + response.status + '): ' + logoURL.href);
+    const blob = await response.blob();
+    const dataURL = await new Promise(function(resolve, reject) {
+      const reader = new FileReader();
+      reader.onload = function() { resolve(reader.result); };
+      reader.onerror = function() { reject(new Error('Could not read the token logo.')); };
+      reader.readAsDataURL(blob);
+    });
+
+    // Validate the exact source that will be placed into every token.
+    await loadImage(dataURL);
+    tokenLogoSrc = dataURL;
+    return tokenLogoSrc;
+  })();
+
+  try {
+    return await tokenLogoReady;
+  } catch (error) {
+    tokenLogoReady = null;
+    throw error;
+  }
+}
 
 // Verification symbol — shown only on Wednesday (3) and Friday (5)
 // Symbol changes every Wed/Fri automatically using week-based seed
@@ -144,7 +202,7 @@ function buildToken(n, total) {
   const num = padNum(n, total);
   return '<div class="tok" style="--t-bg:' + bg + ';--t-acc:' + acc + ';border-color:' + bg + ';">' 
     + '<div class="tok-banner" style="background:' + bg + ';">' 
-    + '<img class="tok-logo" src="' + LOGO + '" alt="KPR"/>'
+    + '<img class="tok-logo" crossorigin="anonymous" src="' + tokenLogoSrc + '" alt="KPR"/>'
     + '<div class="tok-banner-text">'
     + '<span class="tok-inst">KPR Mess Token</span>'
     + '</div>'
@@ -239,7 +297,10 @@ window.addEventListener('DOMContentLoaded', function () {
   loadTPP();
   syncTPPButtons();
   updateTPPHint();
-  render();
+  prepareTokenLogo().then(render).catch(function(error) {
+    console.error('Token logo setup failed:', error);
+    alert(error.message);
+  });
 });
 
 async function savePDF() {
@@ -274,7 +335,7 @@ async function savePDF() {
   else if (TPP <= 30) { COLS = 5; ROWS = 6; }
   else { COLS = 5; ROWS = Math.ceil(TPP / 5); }
 
-  const RENDER_SCALE = 3;
+  const RENDER_SCALE = 2;
   const PX_TO_MM = 25.4 / 96;
   const MM_TO_PX = 96 / 25.4;
 
@@ -315,6 +376,8 @@ async function savePDF() {
   let wrap = null;
 
   try {
+    // Never let html2canvas see an image that has not completed its clean load.
+    await prepareTokenLogo();
     for (let page = 0; page < totalPages; page++) {
       if (page > 0) pdf.addPage();
 
@@ -359,10 +422,27 @@ async function savePDF() {
       document.body.appendChild(wrap);
       await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
 
+      const images = Array.from(wrap.querySelectorAll('img'));
+      await Promise.all(images.map(async function(image) {
+        if (!image.complete) {
+          await new Promise(function(resolve, reject) {
+            image.addEventListener('load', resolve, { once: true });
+            image.addEventListener('error', function() {
+              reject(new Error('A PDF image failed to load: ' + (image.alt || 'untitled image')));
+            }, { once: true });
+          });
+        }
+        if (!image.naturalWidth) {
+          throw new Error('A PDF image failed to load: ' + (image.alt || 'untitled image'));
+        }
+        if (image.decode) await image.decode();
+      }));
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
       const canvas = await html2canvas(wrap, {
         scale:           RENDER_SCALE,
         useCORS:         true,
-        allowTaint:      true,
+        allowTaint:      false,
         backgroundColor: '#ffffff',
         width:           nativeGridW,
         height:          nativeGridH,
@@ -382,7 +462,7 @@ async function savePDF() {
     pdf.save('KPR_Mess_Tokens.pdf');
   } catch (err) {
     console.error('PDF error:', err);
-    alert('An error occurred while generating the PDF. Please try again.');
+    alert('PDF generation failed: ' + (err && err.message ? err.message : err));
   } finally {
     if (wrap && document.body.contains(wrap)) {
       document.body.removeChild(wrap);
