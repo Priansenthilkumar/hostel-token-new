@@ -112,9 +112,6 @@
   function scheduleRender() { clearTimeout(renderTimer); cancelAnimationFrame(renderFrame); renderTimer = setTimeout(render, 120); }
   function syncControls() {
     byId('countDisplay').value = state.count; byId('mealLabel').value = state.meal; byId('tokenDate').value = state.date;
-    byId('tppCustom').value = state.tpp; byId('tppHint').textContent = state.tpp + ' tokens per PDF page';
-    byId('bgColor').value = state.bg; byId('accColor').value = state.acc;
-    document.querySelectorAll('[data-tpp]').forEach(button => button.classList.toggle('active', Number(button.dataset.tpp) === state.tpp));
   }
   function update(next, renderPreview = true) { state = { ...state, ...next }; persist(); syncControls(); if (renderPreview) scheduleRender(); }
   function setCount(value) { update({ count: clampInt(value, 1, MAX_TOKENS, state.count) }); }
@@ -165,10 +162,6 @@
     byId('mealLabel').addEventListener('input', event => update({ meal: cleanMeal(event.target.value) }));
     byId('tokenDate').addEventListener('change', event => update({ date: validDate(event.target.value) ? event.target.value : today() }));
     byId('clearDate').addEventListener('click', () => update({ date: '' }));
-    document.querySelectorAll('[data-tpp]').forEach(button => button.addEventListener('click', () => update({ tpp: clampInt(button.dataset.tpp, 1, MAX_TOKENS_PER_PAGE, state.tpp) }, false)));
-    byId('tppCustom').addEventListener('change', event => update({ tpp: clampInt(event.target.value, 1, MAX_TOKENS_PER_PAGE, state.tpp) }, false));
-    byId('bgColor').addEventListener('input', event => validHex(event.target.value) && update({ bg: event.target.value }));
-    byId('accColor').addEventListener('input', event => validHex(event.target.value) && update({ acc: event.target.value }));
     byId('printButton').addEventListener('click', () => window.print()); byId('pdfButton').addEventListener('click', savePDF);
   }
   document.addEventListener('DOMContentLoaded', initialise);
