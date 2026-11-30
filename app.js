@@ -122,7 +122,11 @@
   function waitForImages(root) {
     return Promise.all([...root.querySelectorAll('img')].map(image => image.complete && image.naturalWidth ? Promise.resolve() : new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(new Error('A PDF image failed to load.')); })));
   }
-  function canvasBlob(canvas) { return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not encode the PDF page image.')), 'image/png')); }
+  function canvasBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not encode the PDF page image.')), 'image/jpeg', 0.92);
+    });
+  }
   async function savePDF() {
     if (exporting) return;
     const button = byId('pdfButton'); const original = button.textContent;
@@ -146,9 +150,9 @@
         const start = page * TOKENS_PER_PDF_PAGE + 1; const end = Math.min(state.count, start + TOKENS_PER_PDF_PAGE - 1);
         for (let index = start; index <= end; index++) { const token = createToken(index, state.count); Object.assign(token.style, { width: tokenWidth + 'px', height: tokenHeight + 'px', minWidth: '0', minHeight: '0' }); staging.append(token); }
         document.body.append(staging); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); await waitForImages(staging);
-        const canvas = await html2canvas(staging, { scale: 1.5, useCORS: true, allowTaint: false, backgroundColor: '#ffffff', logging: false, width: gridWidth, height: gridHeight, windowWidth: gridWidth, windowHeight: gridHeight, scrollX: 0, scrollY: 0 });
-        const blob = await canvasBlob(canvas); const image = await dataUrlFromBlob(blob);
-        pdf.addImage(image, 'PNG', margin, margin, pageWidth, pageHeight, undefined, 'FAST');
+        const canvas = await html2canvas(staging, { scale: 1.25, useCORS: true, allowTaint: false, backgroundColor: '#ffffff', logging: false, width: gridWidth, height: gridHeight, windowWidth: gridWidth, windowHeight: gridHeight, scrollX: 0, scrollY: 0 });
+        const blob = await canvasBlob(canvas); const image = new Uint8Array(await blob.arrayBuffer());
+        pdf.addImage(image, 'JPEG', margin, margin, pageWidth, pageHeight, undefined, 'FAST');
         staging.remove(); staging = null; canvas.width = 1; canvas.height = 1;
         button.textContent = `Generating ${page + 1}/${pages}…`;
       }
