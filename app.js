@@ -4,7 +4,7 @@
   const LOGO_PATH = 'kprietonline_logo.jpg';
   const MAX_TOKENS = 5000;
   const MAX_TOKENS_PER_PAGE = 30;
-  const TOKENS_PER_PDF_PAGE = 30;
+  const TOKENS_PER_PDF_PAGE = 20;
   const DEFAULTS = { count: 20, meal: 'Friday Lunch', date: '', tpp: 8, bg: '#0B1F5E', acc: '#D4AF37' };
   const STORAGE_KEY = 'kpriet_token_settings_v2';
   let logoDataUrl = '';

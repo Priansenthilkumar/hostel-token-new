@@ -478,6 +478,31 @@ body {
   width: max-content;
   max-width: 90%;
 }
+
+.pdf-staging .tok {
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+.pdf-staging .tok-banner { gap: 5px; padding: 5px 7px; }
+.pdf-staging .tok-logo { width: 24px; height: 24px; }
+.pdf-staging .tok-body { min-height: 0; padding: 4px 4px 0; }
+.pdf-staging .tok-num-wrap { width: 64px; height: 64px; flex: 0 0 64px; }
+.pdf-staging .tok-meal-row {
+  margin: 4px auto 2px;
+  padding: 3px 8px;
+  font-size: 7px;
+  letter-spacing: .5px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.pdf-staging .tok-date {
+  margin: 2px auto 4px;
+  padding: 3px 8px;
+  font-size: 7px;
+  letter-spacing: .4px;
+  line-height: 1.2;
+}
 /* ══════════════════════════════════════════════════════════ */
 
 .print-only { display: none; }
