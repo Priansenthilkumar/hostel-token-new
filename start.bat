@@ -1,4 +1,4 @@
 @echo off
-echo Starting KPR Mess Token...
-start http://localhost:5500
-python -m http.server 5500
+setlocal
+cd /d "%~dp0"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0serve.ps1"

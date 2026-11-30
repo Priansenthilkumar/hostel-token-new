@@ -60,12 +60,18 @@ body {
   box-shadow: 0 4px 16px rgba(0,0,0,.25);
 }
 .panel-title {
-  font-family: 'Raleway', sans-serif;
-  font-size: 1.6rem;
+  font-family: 'Cinzel', 'Raleway', serif;
+  font-size: 1.52rem;
   color: #ffffff;
   font-weight: 900;
-  letter-spacing: .04em;
+  letter-spacing: .09em;
   text-transform: uppercase;
+  line-height: 1.15;
+  background: linear-gradient(120deg, #ffffff 10%, #f7dfa0 52%, #d4af37 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 14px rgba(212,175,55,.22);
 }
 .panel-sub {
   font-family: 'Poppins', sans-serif;
@@ -165,9 +171,9 @@ body {
 .count-row button {
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(212,175,55,.30);
+  border: 1px solid rgba(242, 188, 13, 0.919);
   border-radius: 10px;
-  background: linear-gradient(135deg, #023A22, #003152);
+  background: linear-gradient(135deg, #15da85, #249ded);
   color: #d4af37;
   font-size: 1rem;
   font-weight: 700;
