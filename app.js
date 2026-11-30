@@ -158,10 +158,8 @@
   function initialise() {
     syncControls(); prepareLogo().then(render).catch(error => { console.error(error); setStatus('Logo could not be loaded. Preview and PDF export are unavailable.', true); render(); });
     byId('countDisplay').addEventListener('change', event => setCount(event.target.value));
-    byId('countDecrease').addEventListener('click', () => setCount(state.count - 1)); byId('countIncrease').addEventListener('click', () => setCount(state.count + 1));
     byId('mealLabel').addEventListener('input', event => update({ meal: cleanMeal(event.target.value) }));
     byId('tokenDate').addEventListener('change', event => update({ date: validDate(event.target.value) ? event.target.value : today() }));
-    byId('clearDate').addEventListener('click', () => update({ date: '' }));
     byId('printButton').addEventListener('click', () => window.print()); byId('pdfButton').addEventListener('click', savePDF);
   }
   document.addEventListener('DOMContentLoaded', initialise);
