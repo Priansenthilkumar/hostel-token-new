@@ -62,11 +62,11 @@ body {
   box-shadow: 0 4px 16px rgba(0,0,0,.25);
 }
 .panel-title {
-  font-family: 'Cinzel', 'Raleway', serif;
-  font-size: 1.52rem;
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-size: 1.36rem;
   color: #ffffff;
   font-weight: 900;
-  letter-spacing: .09em;
+  letter-spacing: .055em;
   text-transform: uppercase;
   line-height: 1.15;
   background: linear-gradient(120deg, #ffffff 10%, #f7dfa0 52%, #d4af37 100%);
@@ -76,12 +76,14 @@ body {
   text-shadow: 0 2px 14px rgba(212,175,55,.22);
 }
 .panel-sub {
-  font-family: 'Poppins', sans-serif;
-  font-size: .82rem;
-  color: #ffffff;
-  margin-top: 3px;
-  font-weight: 500;
-  letter-spacing: .05em;
+  font-family: 'Marcellus', 'Poppins', serif;
+  font-size: .86rem;
+  color: #f7dfa0;
+  margin-top: 8px;
+  font-weight: 400;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(0,0,0,.45);
 }
 
 /* ── Controls layout ──────────────────────────────────────── */
