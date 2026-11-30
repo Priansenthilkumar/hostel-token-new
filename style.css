@@ -399,7 +399,7 @@ body {
   gap: 0;
 }
 
-/* ── Number wrap (circle ring) ── */
+/* ── Number wrap (square ring) ── */
 .tok-num-wrap {
   display: flex;
   flex-direction: column;
@@ -407,7 +407,7 @@ body {
   justify-content: center;
   width: 90px;
   height: 90px;
-  border-radius: 50%;
+  border-radius: 0;
   border: 2.5px solid;
   margin-bottom: 0;
   position: relative;
