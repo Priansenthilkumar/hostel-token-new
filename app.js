@@ -4,6 +4,7 @@
   const LOGO_PATH = 'kprietonline_logo.jpg';
   const MAX_TOKENS = 5000;
   const MAX_TOKENS_PER_PAGE = 30;
+  const TOKENS_PER_PDF_PAGE = 30;
   const DEFAULTS = { count: 20, meal: 'Friday Lunch', date: '', tpp: 8, bg: '#0B1F5E', acc: '#D4AF37' };
   const STORAGE_KEY = 'kpriet_token_settings_v2';
   let logoDataUrl = '';
@@ -132,17 +133,17 @@
       await prepareLogo();
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const { jsPDF } = window.jspdf; const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-      const [cols, rows] = pageLayout(state.tpp); const margin = 10; const gap = 2; const pageWidth = 210 - margin * 2; const pageHeight = 297 - margin * 2;
+      const [cols, rows] = pageLayout(TOKENS_PER_PDF_PAGE); const margin = 10; const gap = 2; const pageWidth = 210 - margin * 2; const pageHeight = 297 - margin * 2;
       const tokenWidth = Math.floor((pageWidth - gap * (cols - 1)) / cols * 96 / 25.4);
       const tokenHeight = Math.floor((pageHeight - gap * (rows - 1)) / rows * 96 / 25.4);
       const gridWidth = cols * tokenWidth + (cols - 1) * Math.round(gap * 96 / 25.4);
       const gridHeight = rows * tokenHeight + (rows - 1) * Math.round(gap * 96 / 25.4);
-      const pages = Math.ceil(state.count / state.tpp);
+      const pages = Math.ceil(state.count / TOKENS_PER_PDF_PAGE);
       for (let page = 0; page < pages; page++) {
         if (page) pdf.addPage();
         staging = document.createElement('section'); staging.className = 'pdf-staging';
         Object.assign(staging.style, { position: 'fixed', left: '-100000px', top: '0', width: gridWidth + 'px', height: gridHeight + 'px', display: 'grid', gridTemplateColumns: `repeat(${cols}, ${tokenWidth}px)`, gridTemplateRows: `repeat(${rows}, ${tokenHeight}px)`, gap: Math.round(gap * 96 / 25.4) + 'px', padding: '0', background: '#fff' });
-        const start = page * state.tpp + 1; const end = Math.min(state.count, start + state.tpp - 1);
+        const start = page * TOKENS_PER_PDF_PAGE + 1; const end = Math.min(state.count, start + TOKENS_PER_PDF_PAGE - 1);
         for (let index = start; index <= end; index++) { const token = createToken(index, state.count); Object.assign(token.style, { width: tokenWidth + 'px', height: tokenHeight + 'px', minWidth: '0', minHeight: '0' }); staging.append(token); }
         document.body.append(staging); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); await waitForImages(staging);
         const canvas = await html2canvas(staging, { scale: 1.5, useCORS: true, allowTaint: false, backgroundColor: '#ffffff', logging: false, width: gridWidth, height: gridHeight, windowWidth: gridWidth, windowHeight: gridHeight, scrollX: 0, scrollY: 0 });
