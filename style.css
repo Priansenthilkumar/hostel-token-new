@@ -368,7 +368,8 @@ body {
   height: 30px;
   object-fit: contain;
   flex-shrink: 0;
-  border-radius: 4px;
+  border-radius: 5px;
+  border: 1.5px solid var(--t-acc, var(--acc));
   background: #fff;
   padding: 2px;
 }
@@ -485,7 +486,7 @@ body {
   box-sizing: border-box;
 }
 .pdf-staging .tok-banner { gap: 5px; padding: 5px 7px; }
-.pdf-staging .tok-logo { width: 24px; height: 24px; }
+.pdf-staging .tok-logo { width: 24px; height: 24px; border-width: 1px; padding: 1.5px; }
 .pdf-staging .tok-body { min-height: 0; padding: 4px 4px 0; }
 .pdf-staging .tok-num-wrap { width: 64px; height: 64px; flex: 0 0 64px; }
 .pdf-staging .tok-meal-row {
